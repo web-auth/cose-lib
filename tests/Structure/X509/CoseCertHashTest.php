@@ -318,15 +318,24 @@ final class CoseCertHashTest extends TestCase
 
     /**
      * The thumbprint is computed over the bytes as carried. The certificates of cose-wg/Examples are not strict DER
-     * -- their keyUsage BIT STRING carries a spare byte -- so parsing one and encoding it again yields a different
-     * byte string, whose SHA-256 is not the one signed-05 carries. That is why neither compute() nor matches() takes
-     * a parsed certificate: a receiver that hashed the re-encoding would never match a thumbprint made by the sender.
+     * -- their keyUsage BIT STRING carries a spare byte -- so parsing one and encoding it again from its parsed values
+     * yields a different byte string, whose SHA-256 is not the one signed-05 carries. That is why neither compute()
+     * nor matches() takes a parsed certificate: a receiver that hashed the re-encoding would never match a thumbprint
+     * made by the sender.
+     *
+     * The re-encoding is built from the parsed parts with Certificate::create(): since pki-framework 1.6.4, toDER()
+     * on a decoded certificate returns the bytes it was decoded from, not a re-encoding.
      */
     #[Test]
     public function theThumbprintIsComputedOverTheBytesAsCarriedNotOverAReEncoding(): void
     {
         // Given
-        $reEncoded = Certificate::fromDER(self::alice())->toDER();
+        $parsed = Certificate::fromDER(self::alice());
+        $reEncoded = Certificate::create(
+            $parsed->tbsCertificate(),
+            $parsed->signatureAlgorithm(),
+            $parsed->signatureValue()
+        )->toDER();
         static::assertNotSame(self::alice(), $reEncoded, 'the fixture is strict DER after all; this test has no point');
 
         // When
