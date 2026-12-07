@@ -13,6 +13,7 @@ use CBOR\ListObject;
 use CBOR\MapItem;
 use CBOR\MapObject;
 use CBOR\StringStream;
+use CBOR\Tag;
 use CBOR\Tag\GenericTag;
 use CBOR\TextStringObject;
 use CBOR\UnsignedIntegerObject;
@@ -108,8 +109,8 @@ final class CountersignatureHeadersTest extends TestCase
     }
 
     /**
-     * The tag on the wire is whatever the decoder makes of tag 19 -- a GenericTag of cbor-php 3.4 -- and is
-     * recognised by its number.
+     * The tag on the wire is whatever the decoder makes of tag 19 -- a GenericTag of cbor-php 3.4, a
+     * CoseCountersignatureTag of 3.5 -- and is recognised by its number.
      */
     #[Test]
     public function aTaggedCountersignatureSurvivesTheWire(): void
@@ -127,7 +128,7 @@ final class CountersignatureHeadersTest extends TestCase
         $headers = CoseHeaders::of(ByteStringObject::create(''), $decoded);
 
         // Then
-        static::assertInstanceOf(GenericTag::class, $carried);
+        static::assertInstanceOf(Tag::class, $carried);
         static::assertSame(19, HeaderMapHelper::tagNumberOf($carried, 'test'));
         static::assertSame('one', $headers->getCountersignatures()[0]->getSignature()->getValue());
     }
