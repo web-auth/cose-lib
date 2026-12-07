@@ -17,7 +17,6 @@ use CBOR\Tag;
 use CBOR\Tag\AbstractCoseTag;
 use CBOR\Tag\CoseSign1Tag;
 use CBOR\Tag\CoseSignTag;
-use CBOR\Tag\GenericTag;
 use CBOR\TextStringObject;
 use CBOR\UnsignedIntegerObject;
 use Cose\Algorithm\Signature\ECDSA\ES256;
@@ -312,12 +311,13 @@ final class CountersignerTest extends TestCase
         static::assertInstanceOf(ListObject::class, $both->get(1));
         static::assertSame(['first', 'second'], self::kids($target->getCountersignatures()));
 
-        // and the tag survives the wire: a GenericTag of cbor-php, read as a COSE_Countersignature
+        // and the tag survives the wire, whichever class the decoder gives tag 19, read as a COSE_Countersignature
         $decoded = Decoder::create()->decode(StringStream::create((string) $message));
         static::assertInstanceOf(CoseSign1Tag::class, $decoded);
         $read = HeaderMapHelper::findLabel($decoded->getUnprotectedHeader(), 11);
         static::assertInstanceOf(ListObject::class, $read);
-        static::assertInstanceOf(GenericTag::class, $read->get(0));
+        static::assertInstanceOf(Tag::class, $read->get(0));
+        static::assertSame(19, HeaderMapHelper::tagNumberOf($read->get(0), 'test'));
         static::assertSame(['first', 'second'], self::kids(CountersignTarget::of($decoded)->getCountersignatures()));
     }
 
