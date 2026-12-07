@@ -153,7 +153,7 @@ final class PackagingTest extends TestCase
         static::assertStringNotContainsString('gitter.im', $template);
         static::assertStringContainsString('security@spomky-labs.com', $template);
         static::assertStringContainsString('spomky-labs.com', $security);
-        static::assertStringContainsString('RELEASES.md', $security);
+        static::assertStringContainsString('https://docs.spomky-labs.com/roadmap/', $security);
     }
 
     /**
